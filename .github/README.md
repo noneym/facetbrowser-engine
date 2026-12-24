@@ -10,21 +10,23 @@ The fingerprint patches come from
 (BSD-3-Clause), whose last published source is for Chromium 148. This
 repository carries them forward to current Chromium and fixes bugs in them.
 
-> **Status: Chromium 157.0.8103.50 with the ported series is released for
-> Windows x64, Linux x64 and macOS arm64.** The packages are on the
-> [releases page](https://github.com/xofactory/facetbrowser-engine/releases):
-> Windows in `facet-157.0.8103.50-2`, Linux and macOS in
-> `facet-157.0.8103.50-3`. The Windows build passes the checks in [What is verified](#what-is-verified).
-> FacetBrowser downloads the Windows package since version 0.4.1 and the
-> macOS package since 0.4.3. The Linux package is not used by the app, which
-> has no Linux build. `baseline-148` reproduces the behaviour of the upstream
-> 148 engine the app used before.
+> **Status: this branch is ported to Chromium 159.0.8154.112 and has not been
+> compiled or tested yet.** All patches apply to the 159 sources; nothing more
+> is known. The newest built packages are Chromium 158.0.8127.36
+> (`facet-158.0.8127.36-1`), which FacetBrowser downloads from
+> `dl.facetbrowser.com/engine/`. The test results under
+> [What is verified](#what-is-verified) are for 157. `baseline-148` reproduces
+> the behaviour of the upstream 148 engine the app used before.
+>
+> The repositories moved to a new home in December 2026. Links to build runs
+> from before that date no longer open.
 
 ## Branches
 
 | Branch | Chromium | Contents |
 |---|---|---|
-| `main` | 157.0.8103.50 | ungoogled-chromium `157.0.8103.50-1` + the fingerprint patches ported to 157 + our fixes |
+| `port-159` | 159.0.8154.112 | ungoogled-chromium `159.0.8154.112-1` + the fingerprint patches ported to 159 + our patches. Not built yet. |
+| `main` | 158.0.8127.36 | ungoogled-chromium `158.0.8127.36-1` + the fingerprint patches ported to 158 + our patches |
 | `baseline-148` | 148.0.7778.215 | ungoogled-chromium `148.0.7778.215-1` + the fingerprint patches exactly as published upstream. Tree-identical to fingerprint-chromium's `148.0.7778.215` tag. The reference point: it builds the engine FacetBrowser shipped before it moved to `main` (Windows up to 0.4.0, macOS up to 0.4.2). |
 
 `upstream` (ungoogled-chromium) is merged in at each Chromium release tag.
@@ -73,6 +75,19 @@ Found by the first compile and link:
   through other targets; `chromedriver.exe` does not and failed to link. The
   dependency is now declared (`002-user-agent-fingerprint`).
 
+### Changes made while porting 158 → 159
+
+Found by applying the patches and reading the 159 sources, not by compiling:
+
+- `kCreateFontByFamily` is now `FontFaceCreationType::kFamily`
+  (`006-font-fingerprint`). The patch still applied but would not have
+  compiled.
+- `measureText()` builds its result from the new `shapeText()` and no longer
+  has a local `canvas` pointer (`015-canvas-measure-text`).
+- `ImageDataBuffer::EncodeImage()` passes HDR metadata to the encoder; the
+  noise is still added before encoding (`012-canvas-get-image-data`).
+- The Chrome and Edge version lists hold real 159 releases.
+
 ### Fixes (`patches/extra/facet/`)
 
 | Patch | Problem in upstream |
@@ -83,7 +98,7 @@ Found by the first compile and link:
 ## What is verified
 
 Windows x64, Chromium 157.0.8103.50, engine commit `ca924222`, built by
-[run 43538885643](https://github.com/xofactory/facetbrowser-engine-windows/actions/runs/43538885643)
+[run 43538885643](https://github.com/noneym/facetbrowser-engine-windows/actions/runs/43538885643)
 (`ungoogled-chromium_157.0.8103.50-1.1_windows_x64.zip`, SHA-256
 `a322cabd612032bf02515ea788ee591499b75fca5d54918903db27b48cfa0d43`). "148"
 below is the engine FacetBrowser shipped up to version 0.4.0
@@ -107,10 +122,10 @@ fingerprint-chromium), measured on the same machine with
 | [CreepJS](https://abrahamjuliot.github.io/creepjs/) | 0% headless, 0% stealth, 19% "like headless". Same three numbers as 148 |
 | [BrowserScan](https://www.browserscan.net/) | Fingerprint authenticity 100%, bot detection "No" |
 | [Pixelscan](https://pixelscan.net/fingerprint-check) | "Masking detected", "No automated behavior detected". 148 gets the same verdict, so this is inherited, not a regression of the port |
-| `baseline-148` builds on the same pipeline ([run 43196114201](https://github.com/xofactory/facetbrowser-engine-windows/actions/runs/43196114201), zip SHA-256 `8f94064db4236d2d63fe30e4d160b23e42628b508e7d3b5a5edff264f1d1129b`) | Pass |
+| `baseline-148` builds on the same pipeline ([run 43196114201](https://github.com/noneym/facetbrowser-engine-windows/actions/runs/43196114201), zip SHA-256 `8f94064db4236d2d63fe30e4d160b23e42628b508e7d3b5a5edff264f1d1129b`) | Pass |
 | Our `baseline-148` build against the shipped 148 engine | Same behaviour: 161 of 161 probe values equal for seed 1000, for seed 2000 and without `--fingerprint`, including the `measureText` and `readPixels` bugs. Same file list. The binaries are not byte-identical; our `chrome.dll` is 277 MB against 308 MB, so the shipped engine was built with different settings |
-| macOS arm64 package (`facet-157.0.8103.50-3`, engine commit `5df4d870`, [run 44296656521](https://github.com/xofactory/facetbrowser-engine-macos/actions/runs/44296656521)) | On a GitHub macOS arm64 runner: starts as signed in the disk image (ad hoc), the same seed gives the same values, a different seed changes 38 of 176, `measureText` in 16px Arial is 410.03, a window and headless differ only in screen and window sizes. The switches of `003` to `006`, SOCKS5 authentication, the detection sites and a real Mac have not been tried. Not notarized, so Gatekeeper rejects it. The older disk image in `facet-157.0.8103.50-1` has the same file name and was built before `003` |
-| Linux x64 package (`facet-157.0.8103.50-3`, engine commit `5df4d870`, [run 44299016991](https://github.com/xofactory/facetbrowser-engine-linux/actions/runs/44299016991)) | Headless in a Debian bookworm container: no missing library, the same seed gives the same values, a different seed changes 35 of 176, `measureText` in 16px Arial is 410.03, the brand defaults to Google Chrome 157, and a page driven by the bundled `chromedriver` finds no `cdc_` property on `window`. The switches of `003` to `006` and `facet/socks5_auth_test.mjs` pass in the same image, with the `Intl` exception noted under the switch table. A visible window, the sandbox and the detection sites have not been run on Linux |
+| macOS arm64 package (`facet-157.0.8103.50-3`, engine commit `5df4d870`, [run 44296656521](https://github.com/noneym/facetbrowser-engine-macos/actions/runs/44296656521)) | On a GitHub macOS arm64 runner: starts as signed in the disk image (ad hoc), the same seed gives the same values, a different seed changes 38 of 176, `measureText` in 16px Arial is 410.03, a window and headless differ only in screen and window sizes. The switches of `003` to `006`, SOCKS5 authentication, the detection sites and a real Mac have not been tried. Not notarized, so Gatekeeper rejects it. The older disk image in `facet-157.0.8103.50-1` has the same file name and was built before `003` |
+| Linux x64 package (`facet-157.0.8103.50-3`, engine commit `5df4d870`, [run 44299016991](https://github.com/noneym/facetbrowser-engine-linux/actions/runs/44299016991)) | Headless in a Debian bookworm container: no missing library, the same seed gives the same values, a different seed changes 35 of 176, `measureText` in 16px Arial is 410.03, the brand defaults to Google Chrome 157, and a page driven by the bundled `chromedriver` finds no `cdc_` property on `window`. The switches of `003` to `006` and `facet/socks5_auth_test.mjs` pass in the same image, with the `Intl` exception noted under the switch table. A visible window, the sandbox and the detection sites have not been run on Linux |
 
 Differences between 148 and 157 for the same seed, other than the version
 strings:
@@ -212,13 +227,13 @@ Move to a new Chromium version:
 ## Building
 
 Windows x64 is built by
-[xofactory/facetbrowser-engine-windows](https://github.com/xofactory/facetbrowser-engine-windows),
+[noneym/facetbrowser-engine-windows](https://github.com/noneym/facetbrowser-engine-windows),
 a fork of ungoogled-chromium-windows that uses this repository as its
 submodule. Its `main` branch pins `main` here, its `baseline-148` branch pins
 `baseline-148`.
 
 ```sh
-gh workflow run build-x64.yml -R xofactory/facetbrowser-engine-windows --ref main
+gh workflow run build-x64.yml -R noneym/facetbrowser-engine-windows --ref main
 ```
 
 The output is the `chromium` artifact of the run (zip and installer, kept for
@@ -240,16 +255,16 @@ Two additions to the fork keep a failed build from costing days:
 Releases are made by hand from that artifact, after testing it:
 
 ```sh
-gh release create facet-<ungoogled tag> <zip> -R xofactory/facetbrowser-engine --target <engine commit the zip was built from>
+gh release create facet-<ungoogled tag> <zip> -R noneym/facetbrowser-engine --target <engine commit the zip was built from>
 ```
 
 Tags carry the `facet-` prefix so they never collide with ungoogled-chromium's
 own tags, which are fetched from `upstream` but not pushed here.
 
 macOS arm64 and Linux x64 are built the same way, by
-[xofactory/facetbrowser-engine-macos](https://github.com/xofactory/facetbrowser-engine-macos)
+[noneym/facetbrowser-engine-macos](https://github.com/noneym/facetbrowser-engine-macos)
 and
-[xofactory/facetbrowser-engine-linux](https://github.com/xofactory/facetbrowser-engine-linux),
+[noneym/facetbrowser-engine-linux](https://github.com/noneym/facetbrowser-engine-linux),
 forks of ungoogled-chromium-macos and ungoogled-chromium-portablelinux with
 this repository as their submodule. The Linux run also tests the package in a
 Debian bookworm container and uploads the results as `test-results`.
