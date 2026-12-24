@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
-index 56cebc13b7..bc09f76cab 100644
+index fd11c4f93c..1ff440dd39 100644
 --- a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
 +++ b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
 @@ -32,6 +32,7 @@
@@ -26,7 +26,7 @@ index 56cebc13b7..bc09f76cab 100644
  #include "third_party/blink/renderer/platform/graphics/static_bitmap_image_transform.h"
  #include "third_party/blink/renderer/platform/graphics/unaccelerated_static_bitmap_image.h"
  #include "third_party/blink/renderer/platform/graphics/video_frame_image_util.h"
-@@ -5494,6 +5497,33 @@ void WebGLRenderingContextBase::ReadPixelsHelper(GLint x,
+@@ -5545,6 +5548,33 @@ void WebGLRenderingContextBase::ReadPixelsHelper(GLint x,
        return;
      }
      ContextGL()->ReadPixels(x, y, width, height, format, type, data);

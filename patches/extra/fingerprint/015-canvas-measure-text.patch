@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-index c38a6d0b29..3561f32225 100644
+index 5e48adf1e9..343c94ab3c 100644
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-@@ -1656,13 +1656,21 @@ TextMetrics* BaseRenderingContext2D::measureText(const String& text) {
+@@ -2273,13 +2273,21 @@ TextMetrics* BaseRenderingContext2D::measureText(const String& text) {
    if (command_line->HasSwitch(::switches::kFingerprint) &&
        (!command_line->HasSwitch(::switches::kDisableSpoofing) ||
         command_line->GetSwitchValueASCII(::switches::kDisableSpoofing).find("canvas") == std::string::npos)) {
@@ -21,9 +21,9 @@ index c38a6d0b29..3561f32225 100644
 +          text_metrics->Shuffle(noise_x);
 +        }
        }
--    } else if (canvas) {
+-    } else if (HTMLCanvasElement* canvas = HostAsHTMLCanvasElement()) {
 -      text_metrics->Shuffle(canvas->GetDocument().GetNoiseFactorX());
-+    } else if (canvas && text.length() > 0) {
++    } else if (HostAsHTMLCanvasElement() && text.length() > 0) {
 +      text_metrics->Shuffle(noise_x);
      }
    }

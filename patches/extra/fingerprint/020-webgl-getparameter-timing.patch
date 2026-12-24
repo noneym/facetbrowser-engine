@@ -47,10 +47,10 @@ index 94d4b1de57..93b9ac00bf 100644
  // |range| (min,max) and |*precision| when overridden; false otherwise.
  bool TryGetWebGLShaderPrecision(unsigned shader_type,
 diff --git a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
-index bc09f76cab..9401eb8982 100644
+index 1ff440dd39..799b12f3fc 100644
 --- a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
 +++ b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
-@@ -4318,6 +4318,7 @@ ScriptValue WebGLRenderingContextBase::getParameter(ScriptState* script_state,
+@@ -4378,6 +4378,7 @@ ScriptValue WebGLRenderingContextBase::getParameter(ScriptState* script_state,
          ScriptValue fingerprint_value;
          if (TryGetWebGLUnmaskedParameter(script_state, pname, IsWebGL2(),
                                           &fingerprint_value)) {
@@ -58,7 +58,7 @@ index bc09f76cab..9401eb8982 100644
            return fingerprint_value;
          }
          if (base::FeatureList::IsEnabled(blink::features::kSpoofWebGLInfo))
-@@ -4334,6 +4335,7 @@ ScriptValue WebGLRenderingContextBase::getParameter(ScriptState* script_state,
+@@ -4394,6 +4395,7 @@ ScriptValue WebGLRenderingContextBase::getParameter(ScriptState* script_state,
          ScriptValue fingerprint_value;
          if (TryGetWebGLUnmaskedParameter(script_state, pname, IsWebGL2(),
                                           &fingerprint_value)) {

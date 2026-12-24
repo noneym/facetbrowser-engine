@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
-index 9401eb8982..5f4f44ca47 100644
+index 799b12f3fc..70e5202f34 100644
 --- a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
 +++ b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
-@@ -5505,26 +5505,17 @@ void WebGLRenderingContextBase::ReadPixelsHelper(GLint x,
+@@ -5556,26 +5556,17 @@ void WebGLRenderingContextBase::ReadPixelsHelper(GLint x,
      if (command_line->HasSwitch(::switches::kFingerprint) &&
          (!command_line->HasSwitch(::switches::kDisableSpoofing) ||
           command_line->GetSwitchValueASCII(::switches::kDisableSpoofing).find("canvas") == std::string::npos)) {

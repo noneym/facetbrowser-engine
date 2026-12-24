@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/platform/fonts/font_cache.cc b/third_party/blink/renderer/platform/fonts/font_cache.cc
-index 07c2f084f9..c1520838bd 100644
+index 36cc5f5ab5..42a7b1d252 100644
 --- a/third_party/blink/renderer/platform/fonts/font_cache.cc
 +++ b/third_party/blink/renderer/platform/fonts/font_cache.cc
 @@ -31,19 +31,25 @@
@@ -158,7 +158,7 @@ index 07c2f084f9..c1520838bd 100644
 +  if (command_line->HasSwitch(::switches::kFingerprint) &&
 +      (!command_line->HasSwitch(::switches::kDisableSpoofing) ||
 +       command_line->GetSwitchValueASCII(::switches::kDisableSpoofing).find("font") == std::string::npos) &&
-+      creation_params.CreationType() == kCreateFontByFamily &&
++      creation_params.CreationType() == FontFaceCreationType::kFamily &&
 +      alternate_font_name != AlternateFontName::kLastResort) {
 +
 +    const std::string requested_family = creation_params.Family().Utf8();

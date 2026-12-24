@@ -25,10 +25,10 @@ index 2ec06c3acd..ac04bf9ae9 100644
  COMPONENT_EXPORT(UNGOOGLED) extern const char kFingerprintPlatformVersion[];
  COMPONENT_EXPORT(UNGOOGLED) extern const char kFingerprintLocation[];
 diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content/browser/renderer_host/render_process_host_impl.cc
-index 890f4ecd7e..115a0f0fb5 100644
+index fde30d15aa..27c1078d92 100644
 --- a/content/browser/renderer_host/render_process_host_impl.cc
 +++ b/content/browser/renderer_host/render_process_host_impl.cc
-@@ -3981,6 +3981,7 @@ void RenderProcessHostImpl::PropagateBrowserCommandLineToRenderer(
+@@ -4018,6 +4018,7 @@ void RenderProcessHostImpl::PropagateBrowserCommandLineToRenderer(
        switches::kFingerprintScreenHeight,
        switches::kFingerprintDeviceScaleFactor,
        switches::kFingerprintHardwareConcurrency,

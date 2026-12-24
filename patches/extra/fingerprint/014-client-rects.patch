@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/core/dom/document.cc b/third_party/blink/renderer/core/dom/document.cc
-index d09b64828a..b8ef732b61 100644
+index 8fb54ca33c..3a60611e9d 100644
 --- a/third_party/blink/renderer/core/dom/document.cc
 +++ b/third_party/blink/renderer/core/dom/document.cc
 @@ -36,6 +36,7 @@
@@ -18,7 +18,7 @@ index d09b64828a..b8ef732b61 100644
  #include "mojo/public/cpp/bindings/lib/wtf_hash_util.h"
  #include "mojo/public/cpp/bindings/pending_remote.h"
  #include "mojo/public/cpp/bindings/remote.h"
-@@ -1057,10 +1059,23 @@ Document::Document(const DocumentInit& initializer,
+@@ -1062,10 +1064,23 @@ Document::Document(const DocumentInit& initializer,
        data_(MakeGarbageCollected<DocumentData>(GetExecutionContext())) {
    TRACE_EVENT("blink", "Document::Document", perfetto::Flow::FromPointer(this));
    DCHECK(agent_);
@@ -47,7 +47,7 @@ index d09b64828a..b8ef732b61 100644
    if (base::FeatureList::IsEnabled(features::kDelayAsyncScriptExecution) &&
        features::kDelayAsyncScriptExecutionDelayByDefaultParam.Get()) {
 diff --git a/third_party/blink/renderer/core/dom/element.cc b/third_party/blink/renderer/core/dom/element.cc
-index c7df4bd37e..1ee047903b 100644
+index 379ad633c4..92e3235aaf 100644
 --- a/third_party/blink/renderer/core/dom/element.cc
 +++ b/third_party/blink/renderer/core/dom/element.cc
 @@ -33,8 +33,10 @@
@@ -61,7 +61,7 @@ index c7df4bd37e..1ee047903b 100644
  #include "components/viz/common/surfaces/tracked_element_rects.h"
  #include "third_party/blink/public/common/features.h"
  #include "third_party/blink/public/mojom/scroll/scroll_enums.mojom-blink.h"
-@@ -3469,6 +3471,28 @@ void Element::ClientQuads(Vector<gfx::QuadF>& quads) const {
+@@ -3507,6 +3509,28 @@ void Element::ClientQuads(Vector<gfx::QuadF>& quads) const {
    }
  }
  
@@ -90,7 +90,7 @@ index c7df4bd37e..1ee047903b 100644
  DOMRectList* Element::getClientRects() {
    Vector<gfx::RectF> rects = GetClientRectsNoAdjustment();
    if (rects.empty()) {
-@@ -3480,6 +3504,16 @@ DOMRectList* Element::getClientRects() {
+@@ -3518,6 +3542,16 @@ DOMRectList* Element::getClientRects() {
      GetDocument().AdjustRectForScrollAndAbsoluteZoom(rect,
                                                       *element_layout_object);
    }
@@ -107,7 +107,7 @@ index c7df4bd37e..1ee047903b 100644
    return MakeGarbageCollected<DOMRectList>(rects);
  }
  
-@@ -3566,8 +3600,13 @@ gfx::RectF Element::GetBoundingClientRectNoLifecycleUpdate() const {
+@@ -3604,8 +3638,13 @@ gfx::RectF Element::GetBoundingClientRectNoLifecycleUpdate() const {
    DCHECK(element_layout_object);
    GetDocument().AdjustRectForScrollAndAbsoluteZoom(result,
                                                     *element_layout_object);
@@ -124,7 +124,7 @@ index c7df4bd37e..1ee047903b 100644
    return result;
  }
 diff --git a/third_party/blink/renderer/core/dom/element.h b/third_party/blink/renderer/core/dom/element.h
-index 0405f50564..68ba646c0c 100644
+index 753151b1ef..a3b3b24cd3 100644
 --- a/third_party/blink/renderer/core/dom/element.h
 +++ b/third_party/blink/renderer/core/dom/element.h
 @@ -655,6 +655,8 @@ class CORE_EXPORT Element : public ContainerNode {

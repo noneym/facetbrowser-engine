@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-index 3561f32225..331c756f7d 100644
+index 343c94ab3c..39ccc2d359 100644
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-@@ -1661,8 +1661,10 @@ TextMetrics* BaseRenderingContext2D::measureText(const String& text) {
+@@ -2278,8 +2278,10 @@ TextMetrics* BaseRenderingContext2D::measureText(const String& text) {
      uint32_t hash_val_x = std::hash<std::string>{}(combined_rects_x);
       // 映射到[-0.5, 0.5]范围
      double norm_x = (hash_val_x & 0xFFFFFFFF) / 4294967295.0 - 0.5;

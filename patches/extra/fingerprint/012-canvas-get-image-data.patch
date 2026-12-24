@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-index 2b284e5f8a..c38a6d0b29 100644
+index 13577001d3..5e48adf1e9 100644
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 @@ -18,6 +18,7 @@
@@ -7,10 +7,10 @@ index 2b284e5f8a..c38a6d0b29 100644
  #include "base/check.h"
  #include "base/check_op.h"
 +#include "base/command_line.h"
+ #include "base/feature_list.h"
  #include "base/location.h"
- #include "base/memory/scoped_refptr.h"
- #include "base/memory/weak_ptr.h"
-@@ -37,6 +38,7 @@
+ #include "base/memory/safety_checks.h"
+@@ -42,6 +43,7 @@
  #include "cc/paint/paint_image_builder.h"
  #include "cc/paint/paint_op_buffer.h"
  #include "cc/paint/record_paint_canvas.h"
@@ -18,7 +18,7 @@ index 2b284e5f8a..c38a6d0b29 100644
  #include "cc/paint/skia_paint_canvas.h"
  #include "components/viz/common/resources/shared_image_format.h"
  #include "components/viz/common/resources/shared_image_format_utils.h"
-@@ -938,7 +940,11 @@ ImageData* BaseRenderingContext2D::getImageDataInternal(
+@@ -1520,7 +1522,11 @@ ImageData* BaseRenderingContext2D::getImageDataInternal(
            snapshot->PaintImageForCurrentFrame().GetSkImageInfo().bounds();
        DCHECK(!bounds.intersect(SkIRect::MakeXYWH(sx, sy, sw, sh)));
      }
@@ -31,8 +31,8 @@ index 2b284e5f8a..c38a6d0b29 100644
        StaticBitmapImage::ShuffleSubchannelColorData(image_data_pixmap.addr(), image_data_pixmap.info());
      }
    }
-@@ -1646,7 +1652,10 @@ TextMetrics* BaseRenderingContext2D::measureText(const String& text) {
-       host->GetPlainTextPainter());
+@@ -2263,7 +2269,10 @@ TextMetrics* BaseRenderingContext2D::measureText(const String& text) {
+   TextMetrics* text_metrics = MakeGarbageCollected<TextMetrics>(*shapeText(text));
  
    // Scale text metrics if enabled
 -  if (RuntimeEnabledFeatures::FingerprintingCanvasMeasureTextNoiseEnabled()) {
@@ -44,10 +44,10 @@ index 2b284e5f8a..c38a6d0b29 100644
        if (auto* window = DynamicTo<LocalDOMWindow>(GetTopExecutionContext())) {
          if (window->GetFrame() && window->GetFrame()->GetDocument())
 diff --git a/third_party/blink/renderer/platform/graphics/image_data_buffer.cc b/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
-index 834fab03c5..eeaf6c43dd 100644
+index 410d2fbecf..3ca36fe4e5 100644
 --- a/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
 +++ b/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
-@@ -32,9 +32,12 @@
+@@ -32,10 +32,13 @@
  
  #include "third_party/blink/renderer/platform/graphics/image_data_buffer.h"
  
@@ -55,12 +55,13 @@ index 834fab03c5..eeaf6c43dd 100644
  #include "base/compiler_specific.h"
  #include "base/logging.h"
  #include "base/memory/ptr_util.h"
+ #include "base/types/optional_util.h"
 +#include "components/ungoogled/ungoogled_switches.h"
 +#include "third_party/blink/renderer/platform/graphics/static_bitmap_image.h"
  #include "third_party/blink/renderer/platform/image-encoders/image_encoder_utils.h"
  #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
  #include "third_party/blink/renderer/platform/wtf/text/base64.h"
-@@ -141,6 +144,13 @@ base::span<const uint8_t> ImageDataBuffer::PixelData() const {
+@@ -150,6 +153,13 @@ base::span<const uint8_t> ImageDataBuffer::PixelData() const {
  bool ImageDataBuffer::EncodeImage(const ImageEncodingMimeType mime_type,
                                    const double& quality,
                                    Vector<unsigned char>* encoded_image) const {
@@ -71,9 +72,9 @@ index 834fab03c5..eeaf6c43dd 100644
 +    // shuffle subchannel color data within the pixmap
 +    StaticBitmapImage::ShuffleSubchannelColorData(pixmap_.writable_addr(), pixmap_.info());
 +  }
-   return ImageEncoder::Encode(encoded_image, pixmap_, mime_type, quality);
- }
- 
+   std::optional<skhdr::Metadata> hdr_metadata =
+       ImageEncoderUtils::ToSkHdrMetadata(hdr_metadata_);
+   return ImageEncoder::Encode(encoded_image, pixmap_,
 diff --git a/third_party/blink/renderer/platform/graphics/static_bitmap_image.cc b/third_party/blink/renderer/platform/graphics/static_bitmap_image.cc
 index d5473cf30a..765377e0dc 100644
 --- a/third_party/blink/renderer/platform/graphics/static_bitmap_image.cc

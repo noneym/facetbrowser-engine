@@ -1,8 +1,8 @@
 diff --git a/v8/src/inspector/v8-runtime-agent-impl.cc b/v8/src/inspector/v8-runtime-agent-impl.cc
-index ac4cd7f119..2db9c0439f 100644
+index 7bc03f24bb..6b49d5c43a 100644
 --- a/v8/src/inspector/v8-runtime-agent-impl.cc
 +++ b/v8/src/inspector/v8-runtime-agent-impl.cc
-@@ -1082,32 +1082,33 @@ void V8RuntimeAgentImpl::bindingCalled(const String16& name,
+@@ -1150,32 +1150,33 @@ void V8RuntimeAgentImpl::bindingCalled(const String16& name,
  }
  
  void V8RuntimeAgentImpl::addBindings(InspectedContext* context) {
@@ -62,7 +62,7 @@ index ac4cd7f119..2db9c0439f 100644
  }
  
  void V8RuntimeAgentImpl::restore() {
-@@ -1242,7 +1243,7 @@ void V8RuntimeAgentImpl::inspect(
+@@ -1310,7 +1311,7 @@ void V8RuntimeAgentImpl::inspect(
  }
  
  void V8RuntimeAgentImpl::messageAdded(V8ConsoleMessage* message) {

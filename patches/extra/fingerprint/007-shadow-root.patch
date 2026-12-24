@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/dom/element.cc b/third_party/blink/renderer/core/dom/element.cc
-index 3de7b3a501..c7df4bd37e 100644
+index bccd2910ab..379ad633c4 100644
 --- a/third_party/blink/renderer/core/dom/element.cc
 +++ b/third_party/blink/renderer/core/dom/element.cc
-@@ -8200,6 +8200,11 @@ ShadowRoot* Element::OpenShadowRoot() const {
+@@ -8292,6 +8292,11 @@ ShadowRoot* Element::OpenShadowRoot() const {
    return root && root->GetMode() == ShadowRootMode::kOpen ? root : nullptr;
  }
  
@@ -15,10 +15,10 @@ index 3de7b3a501..c7df4bd37e 100644
    ShadowRoot* root = GetShadowRoot();
    if (!root) {
 diff --git a/third_party/blink/renderer/core/dom/element.h b/third_party/blink/renderer/core/dom/element.h
-index 9aeaebd33e..0405f50564 100644
+index 0e7e7e0fd6..753151b1ef 100644
 --- a/third_party/blink/renderer/core/dom/element.h
 +++ b/third_party/blink/renderer/core/dom/element.h
-@@ -1137,6 +1137,7 @@ class CORE_EXPORT Element : public ContainerNode {
+@@ -1139,6 +1139,7 @@ class CORE_EXPORT Element : public ContainerNode {
      return HasShadowRoot() ? GetShadowRootInternal() : nullptr;
    }
    ShadowRoot* OpenShadowRoot() const;
@@ -27,7 +27,7 @@ index 9aeaebd33e..0405f50564 100644
    ShadowRoot* AuthorShadowRoot() const;
    ShadowRoot* UserAgentShadowRoot() const;
 diff --git a/third_party/blink/renderer/core/dom/element.idl b/third_party/blink/renderer/core/dom/element.idl
-index db8e9f8bfe..5beab26eaa 100644
+index 0994ebe5d6..f2dbc37ef9 100644
 --- a/third_party/blink/renderer/core/dom/element.idl
 +++ b/third_party/blink/renderer/core/dom/element.idl
 @@ -81,6 +81,7 @@ dictionary ParseHTMLUnsafeOptions {
@@ -36,5 +36,5 @@ index db8e9f8bfe..5beab26eaa 100644
      [PerWorldBindings, ImplementedAs=OpenShadowRoot] readonly attribute ShadowRoot? shadowRoot;
 +    [PerWorldBindings, ImplementedAs=FakeShadowRoot] readonly attribute ShadowRoot? fakeShadowRoot;
  
-     [RaisesException] Element? closest(DOMString selectors);
-     [RaisesException] boolean matches(DOMString selectors);
+     [Affects=Nothing, RaisesException] Element? closest(DOMString selectors);
+     [Affects=Nothing, RaisesException] boolean matches(DOMString selectors);
