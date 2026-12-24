@@ -193,6 +193,7 @@ package of `-3` is built with them but they have not been run there. The
 | `--proxy-server=socks5://user:pass@host:port` | SOCKS5 username/password authentication. Percent-encode the credentials. |
 | `--facet-profile-label=<text>` | Shown in the chip to the left of the address, and its first two letters or digits become the window icon, so several open browsers can be told apart. Seen on Windows in the 158 build: the chip and the taskbar icon both show. |
 | `--facet-profile-color=RRGGBB` | Background of that window icon; derived from the label if absent. |
+| `--facet-keep-password-saving` | Extensions cannot turn off the browser's offer to save passwords (`chrome.privacy.services.passwordSavingEnabled`); the user's own setting applies. Written for 159, not compiled yet. |
 
 On Linux, `--fingerprint-locale` and `--lang` set `navigator.languages` and
 `Accept-Language` but not the default locale of `Intl`, which stays `en-US`:

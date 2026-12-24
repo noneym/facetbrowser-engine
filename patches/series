@@ -135,3 +135,4 @@ extra/facet/005-socks5-username-password-auth.patch
 extra/facet/006-device-memory-switch.patch
 extra/facet/007-chromedriver-no-window-properties.patch
 extra/facet/008-profile-label-and-icon.patch
+extra/facet/009-keep-password-saving.patch
