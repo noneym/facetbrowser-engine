@@ -1,0 +1,28 @@
+diff --git a/components/embedder_support/origin_trials/origin_trial_policy_impl.cc b/components/embedder_support/origin_trials/origin_trial_policy_impl.cc
+index eea864ee77..0d8db91f3c 100644
+--- a/components/embedder_support/origin_trials/origin_trial_policy_impl.cc
++++ b/components/embedder_support/origin_trials/origin_trial_policy_impl.cc
+@@ -70,6 +70,23 @@ OriginTrialPolicyImpl::GetPublicKeys() const {
+ }
+ 
+ bool OriginTrialPolicyImpl::IsFeatureDisabled(std::string_view feature) const {
++  // The ExtendedTextMetrics trial (TextMetrics.getSelectionRects() and
++  // friends, shapeText() from Chromium 159 on) gives a page text widths that
++  // do not pass through the noise --fingerprint puts on measureText(), so a
++  // page holding a trial token could compare the two. While that noise is on
++  // the trial stays off, as with
++  // --origin-trial-disabled-features=ExtendedTextMetrics. The switch names
++  // are spelled out to keep components/ungoogled out of this target's deps.
++  if (feature == "ExtendedTextMetrics" &&
++      base::CommandLine::InitializedForCurrentProcess()) {
++    const base::CommandLine* command_line =
++        base::CommandLine::ForCurrentProcess();
++    if (command_line->HasSwitch("fingerprint") &&
++        command_line->GetSwitchValueASCII("disable-spoofing").find("canvas") ==
++            std::string::npos) {
++      return true;
++    }
++  }
+   if (allow_only_deprecation_trials_) {
+     if (!blink::origin_trials::IsDeprecationTrial(feature)) {
+       return true;
