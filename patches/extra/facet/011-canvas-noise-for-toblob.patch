@@ -1,0 +1,91 @@
+diff --git a/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc b/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
+index b291deceaa..aa9f2c0a5c 100644
+--- a/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
++++ b/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
+@@ -4,11 +4,15 @@
+ 
+ #include "third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.h"
+ 
++#include <string>
++
++#include "base/command_line.h"
+ #include "base/location.h"
+ #include "base/metrics/histogram_functions.h"
+ #include "base/metrics/histogram_macros.h"
+ #include "base/types/optional_util.h"
+ #include "build/build_config.h"
++#include "components/ungoogled/ungoogled_switches.h"
+ #include "third_party/blink/public/platform/platform.h"
+ #include "third_party/blink/public/platform/task_type.h"
+ #include "third_party/blink/renderer/bindings/core/v8/script_promise_resolver.h"
+@@ -19,6 +23,7 @@
+ #include "third_party/blink/renderer/core/html/canvas/canvas_rendering_context.h"
+ #include "third_party/blink/renderer/platform/graphics/image_data_buffer.h"
+ #include "third_party/blink/renderer/platform/graphics/skia/skia_utils.h"
++#include "third_party/blink/renderer/platform/graphics/static_bitmap_image.h"
+ #include "third_party/blink/renderer/platform/graphics/unaccelerated_static_bitmap_image.h"
+ #include "third_party/blink/renderer/platform/heap/garbage_collected.h"
+ #include "third_party/blink/renderer/platform/image-encoders/image_encoder_utils.h"
+@@ -39,6 +44,16 @@ namespace blink {
+ 
+ namespace {
+ 
++// Whether --fingerprint canvas noise is on: the test toDataURL() and
++// getImageData() use.
++bool CanvasNoiseEnabled() {
++  const base::CommandLine* command_line =
++      base::CommandLine::ForCurrentProcess();
++  return command_line->HasSwitch(::switches::kFingerprint) &&
++         command_line->GetSwitchValueASCII(::switches::kDisableSpoofing)
++                 .find("canvas") == std::string::npos;
++}
++
+ // small slack period between deadline and current time for safety
+ constexpr base::TimeDelta kCreateBlobSlackBeforeDeadline =
+     base::Milliseconds(1);
+@@ -210,6 +225,32 @@ CanvasAsyncBlobCreator::CanvasAsyncBlobCreator(
+       skia_image_->readPixels(info, pixel, info.minRowBytes(), 0, 0);
+     }
+ 
++    // toBlob() and convertToBlob() get the canvas noise toDataURL() gets.
++    // PNG and JPEG are encoded straight from these pixels on the main thread,
++    // so without this they showed the canvas as it really is. As in
++    // toDataURL(), the noise goes onto a private unpremultiplied copy: the
++    // two then agree pixel for pixel, and the in-place noise of
++    // ImageDataBuffer::EncodeImage() no longer lands in the canvas's own
++    // pixels (it did for WebP on a software canvas).
++    const SkColorType color_type = skia_image_->colorType();
++    if (CanvasNoiseEnabled() && (color_type == kRGBA_8888_SkColorType ||
++                                 color_type == kBGRA_8888_SkColorType)) {
++      // An opaque canvas stays opaque, so its PNG keeps having no alpha.
++      const SkAlphaType alpha_type = skia_image_->isOpaque()
++                                         ? kOpaque_SkAlphaType
++                                         : kUnpremul_SkAlphaType;
++      SkBitmap noised;
++      if (noised.tryAllocPixels(SkImageInfo::Make(
++              skia_image_->dimensions(), kRGBA_8888_SkColorType, alpha_type,
++              skia_image_->refColorSpace())) &&
++          skia_image_->readPixels(noised.pixmap(), 0, 0)) {
++        StaticBitmapImage::ShuffleSubchannelColorData(noised.getPixels(),
++                                                      noised.info());
++        noised.setImmutable();
++        skia_image_ = noised.asImage();
++      }
++    }
++
+     if (skia_image_->peekPixels(&src_data_)) {
+       static_bitmap_image_loaded_ = true;
+ 
+@@ -306,6 +347,12 @@ void CanvasAsyncBlobCreator::ScheduleAsyncBlobCreation(const double& quality) {
+       IsMainThread() && (mime_type_ != kMimeTypeWebp) &&
+       (enforce_idle_encoding_for_test_ ||
+        !RuntimeEnabledFeatures::NoIdleEncodingForWebTestsEnabled());
++  // With canvas noise on, every format goes through
++  // ImageDataBuffer::EncodeImage(), the encoder toDataURL() uses, which adds
++  // its own pass of the same noise. The idle encoder would skip that pass.
++  if (CanvasNoiseEnabled()) {
++    use_idle_encoding = false;
++  }
+ 
+   if (!use_idle_encoding) {
+     if (!IsMainThread()) {

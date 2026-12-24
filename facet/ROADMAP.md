@@ -69,7 +69,8 @@ description, the design is open), **not planned**.
 
 | Capability | Status | Notes |
 |---|---|---|
-| `navigator.webdriver` false, no `HeadlessChrome` in the UA, closed shadow root access | have | Upstream patches `009`, `010`, `007` |
+| `navigator.webdriver` false, no `HeadlessChrome` in the UA | have | Upstream patches `009`, `010` |
+| Closed shadow root access | have, over DevTools | `DOM.describeNode` with `pierce` returns closed roots, as in Chrome. Upstream patch `007` also put a `fakeShadowRoot` getter on every element, which pages could see; `facet/010` removes it |
 | `Runtime.enable` side effects hidden | have, crude | `001-disable-runtime.enable` also removes console events and `Runtime.addBinding` for every client. Planned: hide only the observable side effect and keep console delivery |
 | Screen coordinates of mouse events sent through DevTools | have | Chromium 157 already converts widget to screen coordinates (`ConvertWidgetPointToScreenPoint` in `input_handler.cc`); checked in the source, not yet in the probe |
 | Other properties of DevTools input events (movement deltas, pointer ids, timestamps) | research | Needs a probe page that records trusted input from a real user and from DevTools |

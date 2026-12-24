@@ -38,8 +38,7 @@ those merges stay clean; this file lives in `.github/` for the same reason.
 - `patches/extra/fingerprint/` — 18 patches: user agent and client hints,
   platform, hardware concurrency and device memory, fonts, WebGL vendor /
   renderer / parameters, canvas, WebGL and audio readback noise, client rects,
-  timezone, `navigator.webdriver`, headless UA, closed shadow root access,
-  and `Runtime.enable` hiding.
+  timezone, `navigator.webdriver`, headless UA and `Runtime.enable` hiding.
 - `patches/extra/facet/` — fixes on top (see below).
 - `facet/port_workbench.py` — the tool used to move the patches to a new
   Chromium version.
@@ -94,6 +93,12 @@ Found by applying the patches and reading the 159 sources, not by compiling:
 |---|---|
 | `001-measure-text-noise-is-a-factor` | `measureText()` returned near-zero metrics with `--fingerprint`: the noise was passed to a function that multiplies by it, as an offset of about 0.000005 instead of a factor around 1. |
 | `002-webgl-readpixels-noise-only-for-rgba8` | `readPixels()` noise treated every format as 4 bytes per pixel. With `RGB`, the packed 16-bit types or float types it wrote past the end of the caller's buffer (page-triggerable heap out-of-bounds write in the renderer). Noise is now applied to `RGBA` / `UNSIGNED_BYTE` only. |
+| `010-no-fake-shadow-root-on-pages` | `007-shadow-root` adds `Element.prototype.fakeShadowRoot`, a getter that returns closed shadow roots. Every page sees it, so one line tells this engine from Chrome. The getter is taken off the interface. Closed roots stay reachable over DevTools (`DOM.describeNode` with `pierce`, then `DOM.resolveNode`). |
+| `011-canvas-noise-for-toblob` | On the main thread `toBlob()` and `convertToBlob()` returned PNG and JPEG without canvas noise: the pixels Chrome gives, the same for every seed, and not those of `toDataURL()`. WebP did get noise, but on a software canvas it was written into the canvas itself, so a later `toDataURL()` came out different. Every format now encodes a private noised copy, the way `toDataURL()` does. |
+| `012-no-extended-text-metrics-trial-under-noise` | A page with an `ExtendedTextMetrics` origin trial token gets text widths that skip the `measureText()` noise (`TextMetrics.getSelectionRects()`, and `shapeText()` from 159 on) and can compare the two. The trial is refused while that noise is on. Without this patch, `--origin-trial-disabled-features=ExtendedTextMetrics` does the same. |
+
+`010` to `012` answer problems measured on the 158 build against Chrome
+159.0.8154.113. They apply to the 159 sources and have not been compiled.
 
 ## What is verified
 
